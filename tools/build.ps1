@@ -25,24 +25,38 @@ $flags = @(
   '-Fu' + (Join-Path $src 'runtime'),
   '-Fu' + (Join-Path $src 'compiler'),
   '-Fu' + (Join-Path $lib 'std'),
+  '-Fu' + (Join-Path $lib 'framework'),
   '-FU' + $bin,
   '-FE' + $bin
 )
 
+function U($root, $sub, $file) {
+  Join-Path (Join-Path $root $sub) $file
+}
+
 $units = @(
-  (Join-Path $src 'runtime' 'safeRT.pas'),
-  (Join-Path $src 'runtime' 'safeStrings.pas'),
-  (Join-Path $src 'runtime' 'safeArrays.pas'),
-  (Join-Path $src 'runtime' 'safeErrors.pas'),
-  (Join-Path $src 'runtime' 'safeConcurrency.pas'),
-  (Join-Path $src 'runtime' 'safeFFI.pas'),
-  (Join-Path $src 'compiler' 'spLexer.pas'),
-  (Join-Path $src 'compiler' 'spSymbols.pas'),
-  (Join-Path $src 'compiler' 'spAdt.pas'),
-  (Join-Path $src 'compiler' 'spTranslate.pas'),
-  (Join-Path $src 'compiler' 'safepascal.pas'),
-  (Join-Path $lib 'std' 'spCollections.pas'),
-  (Join-Path $lib 'std' 'spText.pas')
+  (U $src 'runtime' 'safeRT.pas'),
+  (U $src 'runtime' 'safeStrings.pas'),
+  (U $src 'runtime' 'safeArrays.pas'),
+  (U $src 'runtime' 'safeErrors.pas'),
+  (U $src 'runtime' 'safeConcurrency.pas'),
+  (U $src 'runtime' 'safeFFI.pas'),
+  (U $src 'runtime' 'safeRandom.pas'),
+  (U $lib 'std' 'spCollections.pas'),
+  (U $lib 'std' 'spText.pas'),
+  (U $lib 'std' 'spMath.pas'),
+  (U $lib 'std' 'spMaps.pas'),
+  (U $lib 'std' 'spFiles.pas'),
+  (U $lib 'std' 'spLogging.pas'),
+  (U $lib 'framework' 'spCli.pas'),
+  (U $lib 'framework' 'spEvents.pas'),
+  (U $lib 'framework' 'spApp.pas'),
+  (U $src 'compiler' 'spLexer.pas'),
+  (U $src 'compiler' 'spSymbols.pas'),
+  (U $src 'compiler' 'spAdt.pas'),
+  (U $src 'compiler' 'spTranslate.pas'),
+  (U $src 'compiler' 'safepascal.pas'),
+  (U $src 'ide' 'spide.pas')
 )
 
 foreach ($f in $units) {

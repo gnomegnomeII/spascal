@@ -79,6 +79,7 @@ type
     procedure SetItem(AIndex: Integer; const AValue: T);
   public
     constructor Create(ALo, AHi: Integer);
+    constructor CreateEmpty;
     destructor Destroy; override;
     property Items[AIndex: Integer]: T read GetItem write SetItem; default;
     property Lo: Integer read FLo;
@@ -304,6 +305,14 @@ begin
   FLo := ALo;
   FHi := AHi;
   SetLength(FData, AHi - ALo + 1);
+end;
+
+constructor TCheckedArray<T>.CreateEmpty;
+begin
+  inherited Create;
+  FLo := 0;
+  FHi := -1;
+  SetLength(FData, 0);
 end;
 
 destructor TCheckedArray<T>.Destroy;

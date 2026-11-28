@@ -359,14 +359,15 @@ begin
     begin
       s := Lower(FT[i].Text);
       if not InNames(s, ['safert', 'safestrings', 'safearrays', 'safeerrors',
-                         'safeconcurrency', 'safeffi', 'sysutils', 'classes']) then
+                         'safeconcurrency', 'safeffi', 'saferandom',
+                         'sysutils', 'classes']) then
         parts.Add(FT[i].Text);
       Inc(i);
     end;
     if i < Length(FT) then
       Inc(i);
     s := 'uses safeRT, safeStrings, safeArrays, safeErrors, ' +
-         'safeConcurrency, safeFFI, SysUtils, Classes';
+         'safeConcurrency, safeFFI, safeRandom, SysUtils, Classes';
     if parts.Count > 0 then
     begin
       for j := 0 to parts.Count - 1 do
@@ -456,6 +457,12 @@ begin
     PutText(baseName);
     PutText('>');
     Inc(i);
+  end
+  else if Lower(FT[i].Text) = 'rng' then
+  begin
+    typeText := 'TRng';
+    baseName := 'TRng';
+    PutText('TRng');
   end
   else if Lower(FT[i].Text) = 'mutex' then
   begin

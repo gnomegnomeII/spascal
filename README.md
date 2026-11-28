@@ -21,13 +21,26 @@ safepascal/
   src/
     compiler/   lexer, symbols, ADT table, translator, driver
     runtime/    allocator, strings, arrays, errors, concurrency, FFI
-  lib/std/      collections and text helpers
+  lib/std/      collections, text, math, maps, files, logging
+  lib/framework/ command line, event bus and application shell
   examples/     one directory per example
   tests/        runtime self-test and translation checks
   tools/        build and test scripts
   docs/         language and build notes
   bin/          build output
 ```
+
+## Install
+
+Windows: `installers\install.bat`. macOS: `bash installers/install.sh`.
+Both install Free Pascal if needed, build the tools, add `bin` to PATH and
+install the VS Code extension. Details in `installers/README.md`.
+
+## IDE
+
+`bin/spide` is a full-screen editor written in Pascal. It colours SPascal
+source, builds with F5, runs with F6 and jumps to the first error line after a
+failed build. F1 lists every key.
 
 ## VS Code
 
@@ -85,7 +98,9 @@ neighbours. `opt` and `uninit` make missing values loud. `variant` plus
 `match` gives sum types with checked patterns. `catch` plus `fail` gives
 typed errors. `defer` runs a statement at scope exit. `shared`, `mutex`,
 `sync`, `atomic`, `thread`, `spawn` and `join` give data-race-free concurrency.
-`unsafe` marks the raw-pointer boundary explicitly.
+`unsafe` marks the raw-pointer boundary explicitly. `rng` gives deterministic
+random numbers. The libraries and frameworks are described in
+`docs/LIBRARIES.md`.
 
 Full wording in `docs/LANGUAGE.md`. Build notes in `docs/BUILD.md`.
 

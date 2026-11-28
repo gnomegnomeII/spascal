@@ -17,7 +17,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 bin="$root/bin"
 mkdir -p "$bin"
 
-flags=(-Mdelphi -Sh -Fu"$root/src/runtime" -Fu"$root/src/compiler" -Fu"$root/lib/std" -FU"$bin" -FE"$bin")
+flags=(-Mdelphi -Sh -Fu"$root/src/runtime" -Fu"$root/src/compiler" -Fu"$root/lib/std" -Fu"$root/lib/framework" -FU"$bin" -FE"$bin")
 
 units=(
   "$root/src/runtime/safeRT.pas"
@@ -26,13 +26,22 @@ units=(
   "$root/src/runtime/safeErrors.pas"
   "$root/src/runtime/safeConcurrency.pas"
   "$root/src/runtime/safeFFI.pas"
+  "$root/src/runtime/safeRandom.pas"
+  "$root/lib/std/spCollections.pas"
+  "$root/lib/std/spText.pas"
+  "$root/lib/std/spMath.pas"
+  "$root/lib/std/spMaps.pas"
+  "$root/lib/std/spFiles.pas"
+  "$root/lib/std/spLogging.pas"
+  "$root/lib/framework/spCli.pas"
+  "$root/lib/framework/spEvents.pas"
+  "$root/lib/framework/spApp.pas"
   "$root/src/compiler/spLexer.pas"
   "$root/src/compiler/spSymbols.pas"
   "$root/src/compiler/spAdt.pas"
   "$root/src/compiler/spTranslate.pas"
   "$root/src/compiler/safepascal.pas"
-  "$root/lib/std/spCollections.pas"
-  "$root/lib/std/spText.pas"
+  "$root/src/ide/spide.pas"
 )
 
 for f in "${units[@]}"; do

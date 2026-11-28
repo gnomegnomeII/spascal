@@ -140,6 +140,14 @@ For errors as values: `Success<T>(v)` and `Failure<T>(code, msg)` produce
 `TResult<T>`. `ResultValue` raises on a failure; `ResultCode` and
 `ResultMessage` inspect it without raising.
 
+## Random numbers
+
+`rng` becomes `TRng`, a deterministic xorshift generator. `MakeRng(seed)`
+creates one; `SeedRng(g, seed)` reseeds it. `RandomInt(g, lo, hi)` is inclusive,
+`RandomFloat(g)` returns `[0, 1)`, `RandomBool(g)` returns a Boolean.
+`RandomPick(g, arr)` selects from a checked array and `Shuffle(g, arr)` does an
+in-place Fisher-Yates shuffle. Same seed, same sequence.
+
 ## Concurrency
 
 `shared T` becomes `TShared<T>`. Reads and writes go through `SharedGet(v)`
@@ -188,7 +196,8 @@ an audit can tell which boundary was crossed.
 `CheckSumTag`, `Unwrap`, `UnwrapOr`, `InitSet`, `InitGet`, `Fail`, `SliceOf`,
 `SafeCopy`, `SafeIndexOf`, `SafeSplit`, `SafeJoin`, `SharedGet`, `SharedSet`,
 `AtomicGet`, `AtomicInc`, `AtomicDec`, `UnsafeGet`, `UnsafePut`, `UnsafeEnter`,
-`UnsafeLeave`.
+`UnsafeLeave`, `MakeRng`, `SeedRng`, `RandomInt`, `RandomFloat`, `RandomBool`,
+`RandomPick`, `Shuffle`.
 
 `SpSetLeakReport(True)` prints live allocations at shutdown.
 `SpLiveCount` and `SpQuarantineCount` report registry sizes.

@@ -17,13 +17,25 @@ program selftest;
 
 uses
   SysUtils, safeRT, safeStrings, safeArrays, safeErrors, safeConcurrency,
-  safeFFI, spCollections, spText;
+  safeFFI, safeRandom, spCollections, spText, spMath, spMaps, spCli, spEvents;
 
 type
   PInt = ^Integer;
 
 var
   failures: Integer = 0;
+
+type
+  TTestSink = class
+  public
+    Seen: Integer;
+    procedure Handle(const AName, APayload: string);
+  end;
+
+procedure TTestSink.Handle(const AName, APayload: string);
+begin
+  Inc(Seen);
+end;
 
 procedure Check(ACond: Boolean; const AName: string);
 begin
@@ -202,6 +214,84 @@ begin
   end;
 end;
 
+procedure RunRandom;
+var
+  g: TRng;
+  a, b: Integer;
+  arr: TCheckedArray<Integer>;
+  i: Integer;
+begin
+  g := MakeRng(42);
+  a := RandomInt(g, 1, 6);
+  Check((a >= 1) and (a <= 6), 'random int in range');
+  g := MakeRng(42);
+  b := RandomInt(g, 1, 6);
+  Check(a = b, 'random is deterministic');
+  Check((RandomFloat(g) >= 0) and (RandomFloat(g) < 1), 'random float range');
+  arr := TCheckedArray<Integer>.Create(0, 4);
+  try
+    for i := 0 to 4 do arr[i] := i;
+    Shuffle(g, arr);
+    Check(RandomPick(g, arr) >= 0, 'random pick from array');
+  finally
+    arr.Free;
+  end;
+end;
+
+procedure RunMathAndMaps;
+var
+  m: TStringMap<Integer>;
+  v: Integer;
+begin
+  Check(ClampInt(9, 0, 5) = 5, 'clamp');
+  Check(SafeDiv(9, 3) = 3, 'safe div');
+  Check(GcdInt(12, 18) = 6, 'gcd');
+  Check(IsPrime(17), 'prime test');
+  m := TStringMap<Integer>.Create;
+  try
+    m.Put('a', 10);
+    Check(m.Get('a') = 10, 'map get');
+    Check(m.TryGet('b', v) = False, 'map missing key');
+    Check(m.Count = 1, 'map count');
+  finally
+    m.Free;
+  end;
+end;
+
+procedure RunCliAndEvents;
+var
+  cli: TCli;
+  args: array of string;
+  bus: TEventBus;
+  sink: TTestSink;
+begin
+  SetLength(args, 4);
+  args[0] := '--name';
+  args[1] := 'ollie';
+  args[2] := '--verbose';
+  args[3] := 'file.sfp';
+  cli := TCli.Create('demo', 'demo app');
+  try
+    cli.Parse(args);
+    Check(cli.Option('name', '') = 'ollie', 'cli option');
+    Check(cli.HasFlag('verbose'), 'cli flag');
+    Check(cli.Arg(0) = 'file.sfp', 'cli positional');
+  finally
+    cli.Free;
+  end;
+  bus := TEventBus.Create;
+  sink := TTestSink.Create;
+  try
+    bus.Subscribe('tick', @sink.Handle);
+    bus.Publish('tick', 'now');
+    Check(sink.Seen = 1, 'event delivered');
+    Check(bus.SubscriberCount = 1, 'event subscriber count');
+  finally
+    sink.Free;
+    bus.Free;
+  end;
+end;
+
 begin
   SpSetLeakReport(True);
   CheckRaises(@BadFree, 'double free detected');
@@ -215,6 +305,9 @@ begin
   RunErrors;
   RunConcurrency;
   RunFFI;
+  RunRandom;
+  RunMathAndMaps;
+  RunCliAndEvents;
   Check(SpLiveCount = 0, 'no leaked tracked allocations');
   WriteLn('failures: ', failures);
   if failures > 0 then

@@ -30,9 +30,10 @@ const KEYWORDS = [
   'except', 'finally', 'raise', 'nil', 'own', 'borrow', 'nonnull',
   'uninit', 'opt', 'checked', 'arena', 'slice', 'variant', 'shortstr',
   'fixedstr', 'cstring', 'internstr', 'utf8text', 'strview', 'shared',
-  'mutex', 'thread', 'atomic', 'unsafe', 'match', 'with', 'otherwise',
+  'mutex', 'thread', 'atomic', 'rng', 'unsafe', 'match', 'with', 'otherwise',
   'guard', 'defer', 'using', 'sync', 'spawn', 'join', 'catch', 'on',
-  'fail', 'new', 'dispose'
+  'fail', 'new', 'dispose', 'MakeRng', 'SeedRng', 'RandomInt',
+  'RandomFloat', 'RandomBool', 'RandomPick', 'Shuffle'
 ];
 
 const HOVER = {
@@ -63,7 +64,15 @@ const HOVER = {
   SharedSet: 'Locked write of a shared value.',
   UnsafeGet: 'Read through TUnsafeRef<T>. Requires an unsafe block.',
   UnsafePut: 'Write through TUnsafeRef<T>. Requires an unsafe block.',
-  SliceOf: 'Build a checked slice over arr[lo..hi].'
+  SliceOf: 'Build a checked slice over arr[lo..hi].',
+  rng: 'TRng. Deterministic xorshift generator. Seed it yourself.',
+  MakeRng: 'Create a seeded TRng.',
+  SeedRng: 'Reseed a generator.',
+  RandomInt: 'Inclusive random integer in [lo, hi].',
+  RandomFloat: 'Random double in [0, 1).',
+  RandomBool: 'Random Boolean.',
+  RandomPick: 'Pick one element from a checked array.',
+  Shuffle: 'Fisher-Yates shuffle of a checked array.'
 };
 
 function settings() {

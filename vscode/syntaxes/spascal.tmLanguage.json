@@ -71,7 +71,7 @@
         },
         {
           "name": "entity.name.type.safety.spascal",
-          "match": "\\b(?:opt|checked|arena|slice|variant|shortstr|fixedstr|cstring|internstr|utf8text|strview)\\b"
+          "match": "\\b(?:opt|checked|arena|slice|variant|rng|shortstr|fixedstr|cstring|internstr|utf8text|strview)\\b"
         },
         {
           "name": "keyword.control.pattern.spascal",
@@ -122,6 +122,10 @@
           "match": "\\b(?:UnsafeGet|UnsafePut|UnsafeEnter|UnsafeLeave|UnsafeDepth|UnsafeReason|ViewOf|MakeShort|MakeFixed|Intern|InternedCount)\\b"
         },
         {
+          "name": "support.function.random.spascal",
+          "match": "\\b(?:MakeRng|SeedRng|RandomInt|RandomFloat|RandomBool|RandomPick|Shuffle)\\b"
+        },
+        {
           "name": "support.function.text.spascal",
           "match": "\\b(?:SafeCopy|SafeIndexOf|SafeSplit|SafeJoin|WriteLn|Write|ReadLn|Length|SetLength|SizeOf|Assigned|FreeAndNil)\\b"
         }
@@ -135,7 +139,7 @@
         },
         {
           "name": "support.type.runtime.spascal",
-          "match": "\\b(?:TArena|TCheckedArray|TShortStr|TFixedStr|TCString|TStrView|TInternedStr|TUtf8Text|TSlice|TInit|TOpt|TResult|TGuardLock|TShared|TAtomicInt|TSafeThread|TUnsafeRef|TSumBase|ESpError|ESpMemory|ESpBounds|ESpNil|ESpString)\\b"
+          "match": "\\b(?:TArena|TCheckedArray|TShortStr|TFixedStr|TCString|TStrView|TInternedStr|TUtf8Text|TSlice|TInit|TOpt|TResult|TGuardLock|TShared|TAtomicInt|TSafeThread|TUnsafeRef|TRng|TSumBase|ESpError|ESpMemory|ESpBounds|ESpNil|ESpString)\\b"
         }
       ]
     },

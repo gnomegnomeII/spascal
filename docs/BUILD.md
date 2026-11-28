@@ -12,19 +12,28 @@ The runtime units have no compiler dependency:
 4. `src/runtime/safeErrors.pas`
 5. `src/runtime/safeConcurrency.pas`
 6. `src/runtime/safeFFI.pas`
-
-The compiler units:
-
-7. `src/compiler/spLexer.pas`
-8. `src/compiler/spSymbols.pas`
-9. `src/compiler/spAdt.pas`
-10. `src/compiler/spTranslate.pas`
-11. `src/compiler/safepascal.pas`
+7. `src/runtime/safeRandom.pas`
 
 Library units:
 
-12. `lib/std/spCollections.pas`
-13. `lib/std/spText.pas`
+8. `lib/std/spCollections.pas`
+9. `lib/std/spText.pas`
+10. `lib/std/spMath.pas`
+11. `lib/std/spMaps.pas`
+12. `lib/std/spFiles.pas`
+13. `lib/std/spLogging.pas`
+14. `lib/framework/spCli.pas`
+15. `lib/framework/spEvents.pas`
+16. `lib/framework/spApp.pas`
+
+The compiler and IDE:
+
+17. `src/compiler/spLexer.pas`
+18. `src/compiler/spSymbols.pas`
+19. `src/compiler/spAdt.pas`
+20. `src/compiler/spTranslate.pas`
+21. `src/compiler/safepascal.pas`
+22. `src/ide/spide.pas`
 
 `tools/build.ps1` and `tools/build.sh` compile them in that order with
 `-Mdelphi -Sh`, unit output to `bin/`, executable output to `bin/`.

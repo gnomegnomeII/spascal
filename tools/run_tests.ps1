@@ -26,7 +26,8 @@ $cases = @(
   @{ file='06_adt\adt.sfp';          needle='CheckSumTag' },
   @{ file='07_errors\errors.sfp';    needle='on E: ESpError do' },
   @{ file='08_threads\threads.sfp';  needle='TSafeThread.Create' },
-  @{ file='09_ffi\ffi.sfp';          needle='UnsafeEnter' }
+  @{ file='09_ffi\ffi.sfp';          needle='UnsafeEnter' },
+  @{ file='10_random\random.sfp';    needle='TRng' }
 )
 
 $failed = 0
