@@ -68,6 +68,8 @@ type
     FUnsafeDepth: Integer;
     FBodyStartedAny: Boolean;
     FBoundCounter: Integer;
+    FErrorLine: Integer;
+    FErrorCol: Integer;
     function CurScope: TScope;
     procedure Append(const S: string);
     procedure PutLine(const S: string);
@@ -113,6 +115,8 @@ type
     constructor CreateSub(AOwner: TTranslator; const ATokens: TTokenArray);
     destructor Destroy; override;
     function Translate: string;
+    property ErrorLine: Integer read FErrorLine;
+    property ErrorCol: Integer read FErrorCol;
   end;
 
 implementation
@@ -185,6 +189,8 @@ begin
   FSubst := TStringList.Create;
   FSubst.NameValueSeparator := '=';
   FSharedExtraVars := False;
+  FErrorLine := 1;
+  FErrorCol := 1;
   FIndent := '  ';
 end;
 
@@ -207,6 +213,8 @@ begin
   FSubst.NameValueSeparator := '=';
   FIndent := '      ';
   FSubMode := True;
+  FErrorLine := AOwner.ErrorLine;
+  FErrorCol := AOwner.ErrorCol;
 end;
 
 destructor TTranslator.Destroy;
@@ -1714,6 +1722,8 @@ begin
   while i < Length(FT) do
   begin
     s := Lower(FT[i].Text);
+    FErrorLine := FT[i].Line;
+    FErrorCol := FT[i].Col;
 
     if s = 'program' then
     begin

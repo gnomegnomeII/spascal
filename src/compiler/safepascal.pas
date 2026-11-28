@@ -87,9 +87,11 @@ var
   inFile, outFile, baseDir: string;
   doCompile: Boolean;
   i: Integer;
-  src, resultText: string;
+  src, resultText, errMsg: string;
   tokens: TTokenArray;
   tr: TTranslator;
+  failed: Boolean;
+  errLine, errCol: Integer;
 begin
   if ParamCount = 0 then
   begin
@@ -100,7 +102,7 @@ begin
   inFile := ParamStr(1);
   if not FileExists(inFile) then
   begin
-    WriteLn(StdErr, 'safepascal: no such file: ', inFile);
+    WriteLn(StdErr, inFile, ':1:1: error: no such file');
     Halt(1);
   end;
 
@@ -126,10 +128,27 @@ begin
   src := ReadAll(inFile);
   tokens := Lex(src);
   tr := TTranslator.Create(tokens);
+  failed := False;
+  errMsg := '';
   try
-    resultText := tr.Translate;
+    try
+      resultText := tr.Translate;
+    except
+      on E: Exception do
+      begin
+        failed := True;
+        errMsg := E.Message;
+        errLine := tr.ErrorLine;
+        errCol := tr.ErrorCol;
+      end;
+    end;
   finally
     tr.Free;
+  end;
+  if failed then
+  begin
+    WriteLn(StdErr, inFile, ':', errLine, ':', errCol, ': error: ', errMsg);
+    Halt(2);
   end;
   WriteAll(outFile, resultText);
   WriteLn('safepascal: ', outFile);

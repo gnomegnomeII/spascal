@@ -29,6 +29,12 @@ safepascal/
   bin/          build output
 ```
 
+## VS Code
+
+`vscode/` holds an extension with syntax colouring, completion, hover notes and
+compiler diagnostics for `.sfp` files. Copy that folder to your extensions
+directory, or build a `.vsix` with `vsce`. See `vscode/README.md`.
+
 ## Build
 
 Needs Free Pascal 3.2 or newer (`fpc` on PATH).

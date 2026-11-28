@@ -1,0 +1,92 @@
+{
+  "name": "spascal",
+  "displayName": "SPascal (Safe Pascal)",
+  "description": "Syntax highlighting and compiler diagnostics for SPascal, a Pascal superset with safety.",
+  "version": "0.1.0",
+  "publisher": "gnomegnomeII",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gnomegnomeII/spascal.git"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:spascal",
+    "onCommand:spascal.build",
+    "onCommand:spascal.check"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "spascal",
+        "aliases": [
+          "SPascal",
+          "Safe Pascal"
+        ],
+        "extensions": [
+          ".sfp",
+          ".spascal"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "spascal",
+        "scopeName": "source.spascal",
+        "path": "./syntaxes/spascal.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "spascal.build",
+        "title": "SPascal: Build"
+      },
+      {
+        "command": "spascal.check",
+        "title": "SPascal: Check Errors"
+      }
+    ],
+    "configuration": {
+      "title": "SPascal",
+      "properties": {
+        "spascal.compilerPath": {
+          "type": "string",
+          "default": "safepascal",
+          "description": "Path to the safepascal executable."
+        },
+        "spascal.runtimePath": {
+          "type": "string",
+          "default": "",
+          "description": "Directory holding safeRT.pas and the other runtime units. Empty lets the compiler decide."
+        },
+        "spascal.validateOnChange": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run the translator while you type and show its errors as diagnostics."
+        },
+        "spascal.checkGeneratedPascal": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also run fpc on the translated Pascal. Needs fpc on PATH."
+        },
+        "spascal.errorDelay": {
+          "type": "number",
+          "default": 500,
+          "minimum": 0,
+          "description": "Milliseconds to wait after a keystroke before checking."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "vsce package"
+  }
+}

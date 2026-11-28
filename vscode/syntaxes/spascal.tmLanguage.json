@@ -1,0 +1,183 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "SPascal",
+  "scopeName": "source.spascal",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#safety" },
+    { "include": "#keywords" },
+    { "include": "#builtins" },
+    { "include": "#types" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.spascal",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.spascal",
+          "begin": "\\(\\*",
+          "end": "\\*\\)"
+        },
+        {
+          "name": "comment.block.spascal",
+          "begin": "\\{",
+          "end": "\\}"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.spascal",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.spascal",
+              "match": "''"
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.spascal",
+          "match": "\\$[0-9A-Fa-f_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.spascal",
+          "match": "\\b\\d+\\.\\d+(?:[eE][+-]?\\d+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.spascal",
+          "match": "\\b\\d+(?:[eE][+-]?\\d+)?\\b"
+        }
+      ]
+    },
+    "safety": {
+      "patterns": [
+        {
+          "name": "storage.modifier.ownership.spascal",
+          "match": "\\b(?:own|borrow|nonnull|uninit|shared|unsafe|atomic|mutex|thread)\\b"
+        },
+        {
+          "name": "entity.name.type.safety.spascal",
+          "match": "\\b(?:opt|checked|arena|slice|variant|shortstr|fixedstr|cstring|internstr|utf8text|strview)\\b"
+        },
+        {
+          "name": "keyword.control.pattern.spascal",
+          "match": "\\b(?:match|with|otherwise|guard|defer|using|sync|spawn|join|catch|on|fail)\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.spascal",
+          "match": "\\b(?:if|then|else|while|do|for|to|downto|repeat|until|case|of|begin|end|try|except|finally|raise|goto|with|asm)\\b"
+        },
+        {
+          "name": "storage.type.routine.spascal",
+          "match": "\\b(?:procedure|function|constructor|destructor|operator|property)\\b"
+        },
+        {
+          "name": "storage.modifier.parameter.spascal",
+          "match": "\\b(?:var|const|out)\\b"
+        },
+        {
+          "name": "keyword.other.unit.spascal",
+          "match": "\\b(?:program|unit|uses|interface|implementation|initialization|finalization|type|const|var|threadvar|label|resourcestring|exports|forward|external|inline|overload|override|virtual|abstract|reintroduce|deprecated|static|assembler|cdecl|stdcall|register|pascal)\\b"
+        },
+        {
+          "name": "keyword.other.structure.spascal",
+          "match": "\\b(?:record|class|object|array|set|file|packed|nil|inherited|self)\\b"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "support.function.memory.spascal",
+          "match": "\\b(?:SafeAlloc|SafeFreeMem|SafeCheck|SafeCheckNil|SafeCheckRange|CheckSumTag|SpSetLeakReport|SpLiveCount|SpQuarantineCount)\\b"
+        },
+        {
+          "name": "support.function.value.spascal",
+          "match": "\\b(?:Some|None|Unwrap|UnwrapOr|InitSet|InitGet|Fail|SliceOf|SliceOfRange|Success|Failure|ResultValue|ResultCode|ResultMessage)\\b"
+        },
+        {
+          "name": "support.function.concurrency.spascal",
+          "match": "\\b(?:SharedGet|SharedSet|AtomicGet|AtomicInc|AtomicDec)\\b"
+        },
+        {
+          "name": "support.function.ffi.spascal",
+          "match": "\\b(?:UnsafeGet|UnsafePut|UnsafeEnter|UnsafeLeave|UnsafeDepth|UnsafeReason|ViewOf|MakeShort|MakeFixed|Intern|InternedCount)\\b"
+        },
+        {
+          "name": "support.function.text.spascal",
+          "match": "\\b(?:SafeCopy|SafeIndexOf|SafeSplit|SafeJoin|WriteLn|Write|ReadLn|Length|SetLength|SizeOf|Assigned|FreeAndNil)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "support.type.primitive.spascal",
+          "match": "\\b(?:Integer|Cardinal|Byte|Word|LongInt|LongWord|Int64|UInt64|Boolean|Char|string|ShortString|WideString|UnicodeString|Double|Single|Extended|Real|Pointer|Variant)\\b"
+        },
+        {
+          "name": "support.type.runtime.spascal",
+          "match": "\\b(?:TArena|TCheckedArray|TShortStr|TFixedStr|TCString|TStrView|TInternedStr|TUtf8Text|TSlice|TInit|TOpt|TResult|TGuardLock|TShared|TAtomicInt|TSafeThread|TUnsafeRef|TSumBase|ESpError|ESpMemory|ESpBounds|ESpNil|ESpString)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.assignment.spascal",
+          "match": ":=|\\+=|-=|\\*=|/="
+        },
+        {
+          "name": "keyword.operator.comparison.spascal",
+          "match": "<=|>=|<>|=|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.spascal",
+          "match": "\\+|-|\\*|/|\\*\\*"
+        },
+        {
+          "name": "keyword.operator.range.spascal",
+          "match": "\\.\\."
+        },
+        {
+          "name": "keyword.operator.logical.spascal",
+          "match": "\\b(?:and|or|not|xor|div|mod|shl|shr)\\b"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.spascal",
+          "match": "[;:,.]"
+        },
+        {
+          "name": "punctuation.section.brackets.spascal",
+          "match": "[\\[\\]()]"
+        },
+        {
+          "name": "keyword.operator.dereference.spascal",
+          "match": "\\^|@"
+        }
+      ]
+    }
+  }
+}
