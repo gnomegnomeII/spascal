@@ -28,10 +28,12 @@ type
     FOptions: TStringList;
     FFlags: TStringList;
     FPositionals: TStringList;
+    FValueOptions: TStringList;
     function Normalize(const AName: string): string;
   public
     constructor Create(const AAppName, AHelpText: string);
     destructor Destroy; override;
+    procedure DefineValueOption(const AName: string);
     procedure Parse(const AArgs: array of string);
     function HasFlag(const AName: string): Boolean;
     function Option(const AName, ADefault: string): string;
@@ -52,6 +54,9 @@ begin
   FOptions := TStringList.Create;
   FFlags := TStringList.Create;
   FPositionals := TStringList.Create;
+  FValueOptions := TStringList.Create;
+  FValueOptions.Sorted := True;
+  FValueOptions.CaseSensitive := False;
   FOptions.Sorted := True;
   FFlags.Sorted := True;
   FOptions.CaseSensitive := False;
@@ -63,7 +68,14 @@ begin
   FOptions.Free;
   FFlags.Free;
   FPositionals.Free;
+  FValueOptions.Free;
   inherited Destroy;
+end;
+
+procedure TCli.DefineValueOption(const AName: string);
+begin
+  if FValueOptions.IndexOf(Normalize(AName)) < 0 then
+    FValueOptions.Add(Normalize(AName));
 end;
 
 function TCli.Normalize(const AName: string): string;
@@ -113,7 +125,7 @@ begin
         if i + 1 < Length(AArgs) then
           if AArgs[i + 1] <> '' then
             nextIsValue := AArgs[i + 1][1] <> '-';
-        if nextIsValue then
+        if nextIsValue and (FValueOptions.IndexOf(key) >= 0) then
         begin
           FOptions.Add(key + '=' + AArgs[i + 1]);
           Inc(i);

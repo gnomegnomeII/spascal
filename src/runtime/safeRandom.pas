@@ -113,7 +113,7 @@ function RandomPick<T>(var ARng: TRng; const A: TCheckedArray<T>): T;
 begin
   if A = nil then
     raise ESpNil.Create('RandomPick on nil array');
-  Result := A[ARng.NextInt(A.Lo, A.Hi)];
+  Result := A.Items[ARng.NextInt(A.Lo, A.Hi)];
 end;
 
 procedure Shuffle<T>(var ARng: TRng; var A: TCheckedArray<T>);
@@ -126,9 +126,9 @@ begin
   for i := A.Hi downto A.Lo + 1 do
   begin
     j := ARng.NextInt(A.Lo, i);
-    tmp := A[i];
-    A[i] := A[j];
-    A[j] := tmp;
+    tmp := A.Items[i];
+    A.Items[i] := A.Items[j];
+    A.Items[j] := tmp;
   end;
 end;
 

@@ -74,11 +74,13 @@ cover them.
 ## Arrays and slices
 
 `checked array[lo..hi] of T` becomes `TCheckedArray<T>`. The backing array is
-created at scope entry. Every `arr[i]` goes through a checked property.
+created at scope entry. Every `arr[i]` is emitted as `arr.Items[i]` and goes
+through a checked property.
 
 `slice of T` becomes `TSlice<T>`. `arr[a..b]` becomes
-`SliceOf<T>(arr, a, b)`. A slice is a view: it holds the backing array and a
-range, allocates nothing, and rejects indexes outside that range.
+`TSlice<T>.FromRange(arr, a, b)`. A slice owns a snapshot of that range and
+rejects indexes outside it. Bounds errors raise instead of reading neighbours.
+`checked array` indexes are emitted as `arr.Items[i]`.
 
 ## Strings
 
@@ -193,7 +195,7 @@ an audit can tell which boundary was crossed.
 ## Runtime calls available in generated code
 
 `SafeAlloc`, `SafeFreeMem`, `SafeCheck`, `SafeCheckNil`, `SafeCheckRange`,
-`CheckSumTag`, `Unwrap`, `UnwrapOr`, `InitSet`, `InitGet`, `Fail`, `SliceOf`,
+`CheckSumTag`, `Unwrap`, `UnwrapOr`, `InitSet`, `InitGet`, `Fail`,
 `SafeCopy`, `SafeIndexOf`, `SafeSplit`, `SafeJoin`, `SharedGet`, `SharedSet`,
 `AtomicGet`, `AtomicInc`, `AtomicDec`, `UnsafeGet`, `UnsafePut`, `UnsafeEnter`,
 `UnsafeLeave`, `MakeRng`, `SeedRng`, `RandomInt`, `RandomFloat`, `RandomBool`,

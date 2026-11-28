@@ -406,7 +406,7 @@ begin
         else
           Inc(i);
       end;
-      WriteSpan(S, startIdx, i - startIdx, LightYellow, False);
+      WriteSpan(S, startIdx, i - startIdx, Yellow, False);
       Continue;
     end;
     if IsWordChar(S[i]) then
@@ -540,6 +540,19 @@ begin
   ReadKey;
 end;
 
+function StreamToString(AStream: TStream): string;
+var
+  n: LongInt;
+begin
+  n := AStream.Size;
+  SetLength(Result, n);
+  if n > 0 then
+  begin
+    AStream.Position := 0;
+    AStream.ReadBuffer(Result[1], n);
+  end;
+end;
+
 function RunCapture(const ACommand, AArgs: string; var AOutput: string): Integer;
 var
   p: TProcess;
@@ -555,12 +568,12 @@ begin
       if p.Output.Size > 0 then
       begin
         p.Output.Position := 0;
-        AOutput := AOutput + p.Output.ReadAsText;
+        AOutput := AOutput + StreamToString(p.Output);
       end;
       if p.StdErr.Size > 0 then
       begin
         p.StdErr.Position := 0;
-        AOutput := AOutput + p.StdErr.ReadAsText;
+        AOutput := AOutput + StreamToString(p.StdErr);
       end;
       Result := p.ExitStatus;
     except

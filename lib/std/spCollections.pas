@@ -68,7 +68,7 @@ procedure TSafeStack<T>.Push(const AValue: T);
 begin
   if FTop >= FArr.Hi + 1 then
     Fail(20, 'stack overflow');
-  FArr[FTop] := AValue;
+  FArr.Items[FTop] := AValue;
   Inc(FTop);
 end;
 
@@ -77,7 +77,7 @@ begin
   if FTop = 0 then
     Fail(21, 'pop from empty stack');
   Dec(FTop);
-  Result := FArr[FTop];
+  Result := FArr.Items[FTop];
 end;
 
 function TSafeStack<T>.Count: Integer;
@@ -106,7 +106,7 @@ procedure TSafeQueue<T>.Push(const AValue: T);
 begin
   if FCount = (FArr.Hi - FArr.Lo + 1) then
     Fail(30, 'queue full');
-  FArr[FTail] := AValue;
+  FArr.Items[FTail] := AValue;
   FTail := FArr.Lo + ((FTail - FArr.Lo + 1) mod (FArr.Hi - FArr.Lo + 1));
   Inc(FCount);
 end;
@@ -115,7 +115,7 @@ function TSafeQueue<T>.Pop: T;
 begin
   if FCount = 0 then
     Fail(31, 'pop from empty queue');
-  Result := FArr[FHead];
+  Result := FArr.Items[FHead];
   FHead := FArr.Lo + ((FHead - FArr.Lo + 1) mod (FArr.Hi - FArr.Lo + 1));
   Dec(FCount);
 end;

@@ -64,6 +64,7 @@ type
     FSharedExtraVars: Boolean;
     FLastText: string;
     FPrevText: string;
+    FLastChar: Char;
     FSyncDepth: Integer;
     FUnsafeDepth: Integer;
     FBodyStartedAny: Boolean;
@@ -105,11 +106,13 @@ type
     procedure HandleMatch(var i: Integer);
     function BracketHasDots(AOpen: Integer): Boolean;
     procedure HandleSliceExpr(var i: Integer);
+    procedure MaybeSpecialize(var i: Integer);
+    procedure SkipArrow(var i: Integer);
     procedure HandleSync(var i: Integer);
     procedure HandleSpawn(var i: Integer);
     procedure HandleJoin(var i: Integer);
     procedure HandleUnsafeBlock(var i: Integer);
-    procedure CheckRestricted(const AText: string);
+    procedure CheckRestricted(const AText, ANext: string);
   public
     constructor Create(const ATokens: TTokenArray);
     constructor CreateSub(AOwner: TTranslator; const ATokens: TTokenArray);
@@ -120,6 +123,14 @@ type
   end;
 
 implementation
+
+function TokenLiteral(const Tok: TToken): string;
+begin
+  if Tok.Kind = tkString then
+    Result := '''' + StringReplace(Tok.Text, '''', '''''', [rfReplaceAll]) + ''''
+  else
+    Result := Tok.Text;
+end;
 
 function InNames(const S: string; const A: array of string): Boolean;
 var
@@ -280,6 +291,7 @@ begin
   FLines.Add(FIndent);
   FLastText := '';
   FPrevText := '';
+  FLastChar := #0;
 end;
 
 procedure TTranslator.NL;
@@ -287,6 +299,7 @@ begin
   FLines.Add(FIndent);
   FLastText := '';
   FPrevText := '';
+  FLastChar := #0;
 end;
 
 function TTranslator.SubstName(const S: string): string;
@@ -307,19 +320,28 @@ begin
   if S = '' then
     Exit;
   needSpace := True;
-  if InNames(S, [';', ',', ')', ']', '.', ':', '^', '(', '[', '..']) then
+  if InNames(S, [';', ',', ')', ']', '.', ':', '^', '(', '[', '..', '<', '>']) then
     needSpace := False;
-  if (FLastText = '') or InNames(FLastText, ['(', '[', '.', '^', '@']) then
+  if (FLastChar = #0) or (Pos(FLastChar, '([.^@<') > 0) then
     needSpace := False;
   if needSpace then
     Append(' ');
   Append(SubstName(S));
   FPrevText := FLastText;
   FLastText := S;
+  FLastChar := S[Length(S)];
 end;
 
 procedure TTranslator.PutTok(const Tok: TToken);
+var
+  s: string;
 begin
+  if Tok.Kind = tkString then
+  begin
+    s := '''' + StringReplace(Tok.Text, '''', '''''', [rfReplaceAll]) + '''';
+    PutText(s);
+    Exit;
+  end;
   PutText(Tok.Text);
 end;
 
@@ -463,24 +485,28 @@ begin
     typeText := 'TRng';
     baseName := 'TRng';
     PutText('TRng');
+    Inc(i);
   end
   else if Lower(FT[i].Text) = 'mutex' then
   begin
     typeText := 'TGuardLock';
     baseName := 'TGuardLock';
     PutText('TGuardLock');
+    Inc(i);
   end
   else if Lower(FT[i].Text) = 'thread' then
   begin
     typeText := 'TSafeThread';
     baseName := 'TSafeThread';
     PutText('TSafeThread');
+    Inc(i);
   end
   else if Lower(FT[i].Text) = 'atomic' then
   begin
     typeText := 'TAtomicInt';
     baseName := 'TAtomicInt';
     PutText('TAtomicInt');
+    Inc(i);
   end
   else if Lower(FT[i].Text) = 'opt' then
   begin
@@ -508,36 +534,42 @@ begin
     typeText := 'TShortStr';
     baseName := 'TShortStr';
     PutText('TShortStr');
+    Inc(i);
   end
   else if Lower(FT[i].Text) = 'fixedstr' then
   begin
     typeText := 'TFixedStr';
     baseName := 'TFixedStr';
     PutText('TFixedStr');
+    Inc(i);
   end
   else if Lower(FT[i].Text) = 'cstring' then
   begin
     typeText := 'TCString';
     baseName := 'TCString';
     PutText('TCString');
+    Inc(i);
   end
   else if Lower(FT[i].Text) = 'internstr' then
   begin
     typeText := 'TInternedStr';
     baseName := 'TInternedStr';
     PutText('TInternedStr');
+    Inc(i);
   end
   else if Lower(FT[i].Text) = 'utf8text' then
   begin
     typeText := 'TUtf8Text';
     baseName := 'TUtf8Text';
     PutText('TUtf8Text');
+    Inc(i);
   end
   else if Lower(FT[i].Text) = 'strview' then
   begin
     typeText := 'TStrView';
     baseName := 'TStrView';
     PutText('TStrView');
+    Inc(i);
   end
   else
   begin
@@ -613,9 +645,9 @@ begin
     sym.Hi := StrToIntDef(highText, 0);
     FSym.Add(sym);
 
-    if sc <> nil then
+    if (sc <> nil) and (sc.Kind = skRoutine) then
     begin
-      if (sc.Kind = skRoutine) and (not AParam) then
+      if not AParam then
         sc.Declared.Add(ANames[j]);
       if isOwn then sc.Owned.Add(ANames[j]);
       if isBorrow then sc.Borrowed.Add(ANames[j]);
@@ -641,6 +673,8 @@ begin
       end;
       if sym.IsUnsafe then
         sc.UnsafeRefs.Add(ANames[j]);
+      if Pos('TSlice<', typeText) = 1 then
+        sc.ToFree.Add(ANames[j]);
       if sym.IsThread then
         sc.Threads.Add(ANames[j]);
       if typeText = 'TGuardLock' then
@@ -667,6 +701,8 @@ begin
         FGlobalArenas.Add(ANames[j]);
       end;
       if sym.IsThread then
+        FGlobalArenas.Add(ANames[j]);
+      if Pos('TSlice<', typeText) = 1 then
         FGlobalArenas.Add(ANames[j]);
       if typeText = 'TGuardLock' then
       begin
@@ -877,8 +913,10 @@ end;
 procedure TTranslator.ParseTypeSection(var i: Integer);
 var
   s, nameText: string;
+  nameTok: TToken;
   depth: Integer;
   sc: TScope;
+  hasEq: Boolean;
 begin
   PutTok(FT[i]);
   Inc(i);
@@ -893,18 +931,22 @@ begin
       Continue;
     end;
     nameText := FT[i].Text;
-    PutTok(FT[i]);
+    nameTok := FT[i];
     Inc(i);
+    hasEq := False;
     if (i < Length(FT)) and (FT[i].Text = '=') then
     begin
-      PutTok(FT[i]);
+      hasEq := True;
       Inc(i);
-      if (i < Length(FT)) and (Lower(FT[i].Text) = 'variant') then
-      begin
-        ParseVariantType(i, nameText);
-        Continue;
-      end;
     end;
+    if (i < Length(FT)) and (Lower(FT[i].Text) = 'variant') then
+    begin
+      ParseVariantType(i, nameText);
+      Continue;
+    end;
+    PutTok(nameTok);
+    if hasEq then
+      PutText('=');
     depth := 0;
     while i < Length(FT) do
     begin
@@ -1048,8 +1090,9 @@ begin
   end;
   if (sc <> nil) and (sc.Kind = skProgram) and (not sc.BodyStarted) then
   begin
-    for j := 0 to FGlobalInits.Count - 1 do PutLine(FGlobalInits[j]);
+    PutLine('{SPASCAL_MAIN}');
     PutLine('begin');
+    for j := 0 to FGlobalInits.Count - 1 do PutLine(FGlobalInits[j]);
     sc.BodyStarted := True;
     FBodyStartedAny := True;
     Inc(i);
@@ -1161,12 +1204,25 @@ begin
 
   if (sc <> nil) and (sc.Kind = skBlock) and (FScopes.Count >= 2) then
   begin
+    if TScope(FScopes[FScopes.Count - 2]).Kind = skArena then
+    begin
+      parent := TScope(FScopes[FScopes.Count - 2]);
+      PutLine('end');
+      PutLine('finally');
+      PutLine(parent.ArenaName + '.Leave;');
+      PutLine('end');
+      PopScope;
+      PopScope;
+      Inc(i);
+      Exit;
+    end;
     if TScope(FScopes[FScopes.Count - 2]).Kind = skSync then
     begin
       parent := TScope(FScopes[FScopes.Count - 2]);
       PutLine('end');
       PutLine('finally');
       PutLine(parent.ArenaName + '.Leave;');
+      PutLine('end');
       PutLine('end');
       Dec(FSyncDepth);
       PopScope;
@@ -1179,6 +1235,7 @@ begin
       PutLine('end');
       PutLine('finally');
       PutLine('UnsafeLeave;');
+      PutLine('end');
       PutLine('end');
       Dec(FUnsafeDepth);
       PopScope;
@@ -1211,11 +1268,14 @@ begin
     EmitCleanup(sc);
     for j := 0 to FGlobalArenas.Count - 1 do
       PutLine('FreeAndNil(' + FGlobalArenas[j] + ');');
-    PutLine('end');
-    Inc(i);
-    if (i < Length(FT)) and (FT[i].Text = '.') then
+    if (i + 1 < Length(FT)) and (FT[i + 1].Text = '.') then
     begin
-      PutText('.');
+      PutLine('end.');
+      Inc(i, 2);
+    end
+    else
+    begin
+      PutLine('end');
       Inc(i);
     end;
     NL;
@@ -1234,17 +1294,12 @@ var
 begin
   Inc(i);
   arenaName := SubstName(FT[i].Text);
-  PutText(arenaName);
   Inc(i);
   if (i < Length(FT)) and (Lower(FT[i].Text) = 'do') then
-  begin
-    PutText('do');
     Inc(i);
-  end;
   sc := TScope.Create(skArena, i);
   sc.ArenaName := arenaName;
   FScopes.Add(sc);
-  PutLine('begin');
   PutLine(arenaName + '.Enter;');
   PutLine('try');
 end;
@@ -1260,7 +1315,7 @@ begin
   expr := '';
   while (i < Length(FT)) and (FT[i].Text <> ';') do
   begin
-    expr := expr + ' ' + SubstName(FT[i].Text);
+    expr := expr + ' ' + SubstName(TokenLiteral(FT[i]));
     Inc(i);
   end;
   if i < Length(FT) then Inc(i);
@@ -1276,7 +1331,7 @@ begin
   st := '';
   while (i < Length(FT)) and (FT[i].Text <> ';') do
   begin
-    st := st + ' ' + SubstName(FT[i].Text);
+    st := st + ' ' + SubstName(TokenLiteral(FT[i]));
     Inc(i);
   end;
   if i < Length(FT) then Inc(i);
@@ -1293,6 +1348,7 @@ begin
   Inc(i);
   name := SubstName(FT[i].Text);
   Inc(i);
+  if (i < Length(FT)) and (Lower(FT[i].Text) = 'do') then Inc(i);
   PutLine('SafeCheck(Pointer(' + name + '));');
 end;
 
@@ -1338,7 +1394,7 @@ begin
   expr := '';
   while (i < Length(FT)) and (FT[i].Text <> ')') do
   begin
-    expr := expr + ' ' + SubstName(FT[i].Text);
+    expr := expr + ' ' + SubstName(TokenLiteral(FT[i]));
     Inc(i);
   end;
   if i < Length(FT) then Inc(i);
@@ -1414,6 +1470,23 @@ begin
   i := endIdx + 1;
 end;
 
+procedure TTranslator.SkipArrow(var i: Integer);
+begin
+  if i + 1 < Length(FT) then
+  begin
+    if (FT[i].Text = '=') and (FT[i + 1].Text = '>') then
+    begin
+      Inc(i, 2);
+      Exit;
+    end;
+    if FT[i].Text = '=>' then
+    begin
+      Inc(i);
+      Exit;
+    end;
+  end;
+end;
+
 procedure TTranslator.HandleMatch(var i: Integer);
 var
   valueName, caseName, boundName, genName, typeName, s: string;
@@ -1448,7 +1521,7 @@ begin
       if isOtherwise then
       begin
         Inc(i);
-        if (i < Length(FT)) and (FT[i].Text = '=>') then Inc(i);
+        SkipArrow(i);
       end
       else
       begin
@@ -1470,7 +1543,7 @@ begin
           end;
           if i < Length(FT) then Inc(i);
         end;
-        if (i < Length(FT)) and (FT[i].Text = '=>') then Inc(i);
+        SkipArrow(i);
       end;
 
       bodyStart := i;
@@ -1541,11 +1614,13 @@ begin
   PutLine('end');
 end;
 
-procedure TTranslator.CheckRestricted(const AText: string);
+procedure TTranslator.CheckRestricted(const AText, ANext: string);
 var
   sym: TSym;
 begin
   if not FBodyStartedAny then
+    Exit;
+  if ANext = '.' then
     Exit;
   sym := FSym.Find(AText);
   if sym = nil then
@@ -1553,7 +1628,8 @@ begin
   if FLastText = '.' then
     Exit;
   if (FLastText = '(') and InNames(FPrevText,
-       ['SharedGet', 'SharedSet', 'AtomicGet', 'AtomicInc', 'AtomicDec']) then
+       ['SharedGet', 'SharedSet', 'SharedGetInt', 'SharedSetInt',
+        'AtomicGet', 'AtomicInc', 'AtomicDec']) then
     Exit;
   if sym.IsShared then
     raise Exception.CreateFmt(
@@ -1574,6 +1650,7 @@ begin
   lockName := SubstName(FT[i].Text);
   Inc(i);
   if (i < Length(FT)) and (Lower(FT[i].Text) = 'do') then Inc(i);
+  PutLine('begin');
   PutLine(lockName + '.Enter;');
   PutLine('try');
   Inc(FSyncDepth);
@@ -1614,10 +1691,11 @@ var
   sc: TScope;
 begin
   Inc(i);
-  reason := FT[i].Text;
+  reason := TokenLiteral(FT[i]);
   Inc(i);
   if (i < Length(FT)) and (Lower(FT[i].Text) = 'do') then Inc(i);
-  PutLine('UnsafeEnter(''' + reason + ''');');
+  PutLine('begin');
+  PutLine('UnsafeEnter(' + reason + ');');
   PutLine('try');
   Inc(FUnsafeDepth);
   sc := TScope.Create(skUnsafe, i);
@@ -1687,7 +1765,65 @@ begin
     Inc(i);
   end;
   if i < Length(FT) then Inc(i);
-  PutText('SliceOf<' + inner + '>(' + baseName + ',' + loText + ',' + hiText + ')');
+  PutText('TSlice<' + inner + '>.FromRange(' + baseName + ',' + loText + ',' + hiText + ')');
+end;
+
+procedure TTranslator.MaybeSpecialize(var i: Integer);
+var
+  name, t, orig, emitName: string;
+  sym: TSym;
+  p, argIdx: Integer;
+begin
+  name := Lower(FT[i].Text);
+  if not InNames(name, ['some', 'none', 'unwrap', 'unwrapor', 'initset',
+                        'initget', 'success', 'failure', 'resultvalue',
+                        'sharedget', 'sharedset', 'randompick', 'shuffle',
+                        'unsafeget', 'unsafeput']) then
+    Exit;
+  if i + 1 >= Length(FT) then
+    Exit;
+  if FT[i + 1].Text = '<' then
+    Exit;
+  if FT[i + 1].Text <> '(' then
+    Exit;
+  t := 'Integer';
+  argIdx := i + 2;
+  if InNames(name, ['shuffle', 'randompick']) and (i + 4 < Length(FT)) then
+    argIdx := i + 4;
+  if argIdx < Length(FT) then
+  begin
+    sym := FSym.Find(FT[argIdx].Text);
+    if sym <> nil then
+    begin
+      t := sym.TypeName;
+      p := Pos('<', t);
+      if p > 0 then
+      begin
+        t := Copy(t, p + 1, MaxInt);
+        p := Pos('>', t);
+        if p > 0 then
+          t := Copy(t, 1, p - 1);
+      end;
+    end;
+  end;
+  orig := FT[i].Text;
+  emitName := orig;
+  if InNames(name, ['sharedget', 'sharedset']) and (t = 'Integer') then
+  begin
+    if name = 'sharedget' then emitName := 'SharedGetInt' else emitName := 'SharedSetInt';
+    PutText(emitName);
+    FLastText := emitName;
+    FLastChar := emitName[Length(emitName)];
+    Inc(i);
+    Exit;
+  end;
+  PutText(orig);
+  PutText('<');
+  PutText(t);
+  PutText('>');
+  FLastText := orig;
+  FLastChar := orig[Length(orig)];
+  Inc(i);
 end;
 
 procedure TTranslator.InsertGenerated;
@@ -1696,8 +1832,11 @@ var
 begin
   idx := -1;
   for j := 0 to FLines.Count - 1 do
-    if FLines[j] = FIndent + 'begin' then
+    if FLines[j] = FIndent + '{SPASCAL_MAIN}' then
+    begin
       idx := j;
+      Break;
+    end;
   if idx < 0 then
     Exit;
   after := idx;
@@ -1712,6 +1851,12 @@ begin
   if FVariantHelpers.Count > 0 then
     for j := 0 to FVariantHelpers.Count - 1 do
       FLines.Insert(after + j, FVariantHelpers[j]);
+  for j := FLines.Count - 1 downto 0 do
+    if FLines[j] = FIndent + '{SPASCAL_MAIN}' then
+    begin
+      FLines.Delete(j);
+      Break;
+    end;
 end;
 
 function TTranslator.Translate: string;
@@ -1719,6 +1864,7 @@ var
   i: Integer;
   s: string;
   dummy: TScope;
+  sym: TSym;
 begin
   if not FSubMode then
     PutLine('{$mode delphi}{$H+}');
@@ -1780,12 +1926,33 @@ begin
       Inc(i);
     end
     else if (FT[i].Kind = tkIdent) and (i + 1 < Length(FT)) and
-            (FT[i + 1].Text = '[') and BracketHasDots(i + 1) then
-      HandleSliceExpr(i)
+            (FT[i + 1].Text = '[') then
+    begin
+      sym := FSym.Find(FT[i].Text);
+      if BracketHasDots(i + 1) then
+        HandleSliceExpr(i)
+      else if (sym <> nil) and sym.Checked then
+      begin
+        PutTok(FT[i]);
+        PutText('.Items');
+        Inc(i);
+      end
+      else
+      begin
+        PutTok(FT[i]);
+        Inc(i);
+      end;
+    end
     else
     begin
       if FT[i].Kind = tkIdent then
-        CheckRestricted(FT[i].Text);
+      begin
+        MaybeSpecialize(i);
+        if i + 1 < Length(FT) then
+          CheckRestricted(FT[i].Text, FT[i + 1].Text)
+        else
+          CheckRestricted(FT[i].Text, '');
+      end;
       PutTok(FT[i]);
       Inc(i);
     end;

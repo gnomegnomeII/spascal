@@ -76,12 +76,12 @@ type
     FLo: Integer;
     FHi: Integer;
     function GetItem(AIndex: Integer): T;
-    procedure SetItem(AIndex: Integer; const AValue: T);
+    procedure SetItem(AIndex: Integer; AValue: T);
   public
     constructor Create(ALo, AHi: Integer);
     constructor CreateEmpty;
     destructor Destroy; override;
-    property Items[AIndex: Integer]: T read GetItem write SetItem; default;
+    property Items[AIndex: Integer]: T read GetItem write SetItem;
     property Lo: Integer read FLo;
     property Hi: Integer read FHi;
   end;
@@ -327,7 +327,7 @@ begin
   Result := FData[AIndex - FLo];
 end;
 
-procedure TCheckedArray<T>.SetItem(AIndex: Integer; const AValue: T);
+procedure TCheckedArray<T>.SetItem(AIndex: Integer; AValue: T);
 begin
   SafeCheckRange(AIndex, FLo, FHi);
   FData[AIndex - FLo] := AValue;

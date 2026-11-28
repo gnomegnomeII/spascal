@@ -132,7 +132,7 @@ begin
     end;
     Result := TCheckedArray<string>.Create(0, names.Count - 1);
     for i := 0 to names.Count - 1 do
-      Result[i] := names[i];
+      Result.Items[i] := names[i];
   finally
     names.Free;
   end;

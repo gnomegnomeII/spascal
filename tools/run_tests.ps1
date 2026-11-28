@@ -13,7 +13,7 @@
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$compiler = Join-Path $root 'bin' 'safepascal.exe'
+$compiler = Join-Path (Join-Path $root 'bin') 'safepascal.exe'
 if (-not (Test-Path $compiler)) { throw "build first: tools/build.ps1" }
 
 $examples = Join-Path $root 'examples'
@@ -22,7 +22,7 @@ $cases = @(
   @{ file='02_arena\arena.sfp';      needle='SafeAlloc' },
   @{ file='03_own\own.sfp';          needle='SafeFreeMem' },
   @{ file='04_option\option.sfp';    needle='TOpt<Integer>' },
-  @{ file='05_arrays\arrays.sfp';    needle='SliceOf<Integer>' },
+  @{ file='05_arrays\arrays.sfp';    needle='TSlice<Integer>' },
   @{ file='06_adt\adt.sfp';          needle='CheckSumTag' },
   @{ file='07_errors\errors.sfp';    needle='on E: ESpError do' },
   @{ file='08_threads\threads.sfp';  needle='TSafeThread.Create' },

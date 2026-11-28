@@ -64,6 +64,8 @@ type
 
 function SharedGet<T>(AValue: TShared<T>): T;
 procedure SharedSet<T>(AValue: TShared<T>; const AData: T);
+function SharedGetInt(AValue: TShared<Integer>): Integer;
+procedure SharedSetInt(AValue: TShared<Integer>; AData: Integer);
 function AtomicGet(var AValue: TAtomicInt): LongInt;
 function AtomicInc(var AValue: TAtomicInt): LongInt;
 function AtomicDec(var AValue: TAtomicInt): LongInt;
@@ -146,15 +148,29 @@ end;
 
 function SharedGet<T>(AValue: TShared<T>): T;
 begin
-  if AValue = nil then
+  if Pointer(AValue) = nil then
     raise ESpNil.Create('SharedGet on nil');
   Result := AValue.Get;
 end;
 
 procedure SharedSet<T>(AValue: TShared<T>; const AData: T);
 begin
-  if AValue = nil then
+  if Pointer(AValue) = nil then
     raise ESpNil.Create('SharedSet on nil');
+  AValue.SetValue(AData);
+end;
+
+function SharedGetInt(AValue: TShared<Integer>): Integer;
+begin
+  if Pointer(AValue) = nil then
+    raise ESpNil.Create('SharedGetInt on nil');
+  Result := AValue.Get;
+end;
+
+procedure SharedSetInt(AValue: TShared<Integer>; AData: Integer);
+begin
+  if Pointer(AValue) = nil then
+    raise ESpNil.Create('SharedSetInt on nil');
   AValue.SetValue(AData);
 end;
 
@@ -175,7 +191,7 @@ end;
 
 constructor TSafeThread.Create(AProc: TProcedure);
 begin
-  if AProc = nil then
+  if not Assigned(AProc) then
     raise ESpNil.Create('spawn requires a procedure');
   inherited Create(True);
   FreeOnTerminate := False;

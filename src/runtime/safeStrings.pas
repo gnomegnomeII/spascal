@@ -117,7 +117,7 @@ procedure TShortStr.SetText(const S: string);
 var
   i, lim: Integer;
 begin
-  lim := Length(S);
+  lim := System.Length(S);
   if lim > SP_SHORT_CAP then
     lim := SP_SHORT_CAP;
   for i := 1 to lim do
@@ -158,7 +158,7 @@ procedure TFixedStr.SetText(const S: string);
 var
   i, lim: Integer;
 begin
-  lim := Length(S);
+  lim := System.Length(S);
   if lim > SP_FIXED_CAP then
     lim := SP_FIXED_CAP;
   for i := 1 to lim do
@@ -185,7 +185,7 @@ end;
 constructor TCString.Create(const S: string);
 begin
   inherited Create;
-  FLen := Length(S);
+  FLen := System.Length(S);
   GetMem(FData, (FLen + 1) * SizeOf(Char));
   if FLen > 0 then
     Move(S[1], FData^, FLen * SizeOf(Char));
@@ -263,7 +263,7 @@ var
 begin
   Result := False;
   i := 1;
-  n := Length(FValue);
+  n := System.Length(FValue);
   need := 0;
   while i <= n do
   begin
@@ -304,7 +304,7 @@ var
   i: Integer;
 begin
   Result := 0;
-  for i := 1 to Length(FValue) do
+  for i := 1 to System.Length(FValue) do
     if (Byte(FValue[i]) and $C0) <> $80 then
       Inc(Result);
 end;
@@ -317,7 +317,7 @@ begin
     raise ESpBounds.Create('codepoint index below 1');
   seen := 0;
   start := 0;
-  n := Length(FValue);
+  n := System.Length(FValue);
   i := 1;
   while i <= n do
   begin

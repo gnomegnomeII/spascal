@@ -18,7 +18,7 @@ unit spSymbols;
 interface
 
 uses
-  Classes, SysUtils;
+  Classes, SysUtils, spLexer;
 
 type
   TSym = class
@@ -27,6 +27,7 @@ type
     Owned: Boolean;
     Borrowed: Boolean;
     Checked: Boolean;
+    NonNull: Boolean;
     IsArena: Boolean;
     Init: Boolean;
     Param: Boolean;

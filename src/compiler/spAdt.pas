@@ -50,7 +50,7 @@ type
     destructor Destroy; override;
     function AddCase(const AName: string): TAdtCase;
     function CaseCount: Integer;
-    function Case(AIndex: Integer): TAdtCase;
+    function CaseAt(AIndex: Integer): TAdtCase;
     function FindCase(const AName: string): TAdtCase;
   end;
 
@@ -150,7 +150,7 @@ begin
   Result := FCases.Count;
 end;
 
-function TAdtDef.Case(AIndex: Integer): TAdtCase;
+function TAdtDef.CaseAt(AIndex: Integer): TAdtCase;
 begin
   Result := TAdtCase(FCases[AIndex]);
 end;
@@ -161,9 +161,9 @@ var
 begin
   Result := nil;
   for i := 0 to FCases.Count - 1 do
-    if SameText(Case(i).Name, AName) then
+    if SameText(CaseAt(i).Name, AName) then
     begin
-      Result := Case(i);
+      Result := CaseAt(i);
       Exit;
     end;
 end;

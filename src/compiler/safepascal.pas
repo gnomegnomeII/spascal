@@ -52,6 +52,19 @@ begin
   end;
 end;
 
+function StreamToString(AStream: TStream): string;
+var
+  n: LongInt;
+begin
+  n := AStream.Size;
+  SetLength(Result, n);
+  if n > 0 then
+  begin
+    AStream.Position := 0;
+    AStream.ReadBuffer(Result[1], n);
+  end;
+end;
+
 procedure CompileOutput(const AOutput, ABaseDir: string);
 var
   p: TProcess;
@@ -71,12 +84,12 @@ begin
     if p.Output.Size > 0 then
     begin
       p.Output.Position := 0;
-      WriteLn(p.Output.ReadAsText);
+      WriteLn(StreamToString(p.Output));
     end;
     if p.StdErr.Size > 0 then
     begin
       p.StdErr.Position := 0;
-      WriteLn(StdErr, p.StdErr.ReadAsText);
+      WriteLn(StdErr, StreamToString(p.StdErr));
     end;
   finally
     p.Free;

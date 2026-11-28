@@ -118,7 +118,7 @@ begin
   end;
   Result := TCheckedArray<string>.Create(0, FMap.Count - 1);
   for i := 0 to FMap.Count - 1 do
-    Result[i] := FMap[i];
+    Result.Items[i] := FMap[i];
 end;
 
 procedure TStringMap<T>.Clear;

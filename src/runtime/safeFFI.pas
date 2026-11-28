@@ -20,6 +20,10 @@ interface
 uses
   SysUtils, safeRT;
 
+var
+  GUnsafeDepth: Integer = 0;
+  GUnsafeReason: string = '';
+
 type
   TUnsafeRef<T> = record
   public
@@ -37,10 +41,6 @@ function UnsafeGet<T>(const ARef: TUnsafeRef<T>): T;
 procedure UnsafePut<T>(var ARef: TUnsafeRef<T>; const AValue: T);
 
 implementation
-
-var
-  GUnsafeDepth: Integer = 0;
-  GUnsafeReason: string = '';
 
 function TUnsafeRef<T>.Check: Pointer;
 begin

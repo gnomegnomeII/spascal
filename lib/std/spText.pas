@@ -68,12 +68,12 @@ begin
   begin
     if S[i] = ASep then
     begin
-      Parts[Result] := Copy(S, start, i - start);
+      Parts.Items[Result] := Copy(S, start, i - start);
       Inc(Result);
       start := i + 1;
     end;
   end;
-  Parts[Result] := Copy(S, start, Length(S) - start + 1);
+  Parts.Items[Result] := Copy(S, start, System.Length(S) - start + 1);
   Inc(Result);
 end;
 
@@ -87,7 +87,7 @@ begin
   begin
     if Result <> '' then
       Result := Result + ASep;
-    Result := Result + Parts[i];
+    Result := Result + Parts.Items[i];
   end;
 end;
 

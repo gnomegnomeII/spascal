@@ -173,7 +173,10 @@ begin
       while i <= n do
       begin
         d := ASource[i];
-        if IsIdentChar(d) or (d = '.') then
+        if IsIdentChar(d) then
+          Inc(i)
+        else if (d = '.') and (i < n) and (ASource[i + 1] >= '0') and
+                (ASource[i + 1] <= '9') and (ASource[i - 1] <> '.') then
           Inc(i)
         else if ((d = '+') or (d = '-')) and (i > start) then
         begin

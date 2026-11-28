@@ -22,12 +22,12 @@ New-Item -ItemType Directory -Force -Path $bin | Out-Null
 $flags = @(
   '-Mdelphi',
   '-Sh',
-  '-Fu' + (Join-Path $src 'runtime'),
-  '-Fu' + (Join-Path $src 'compiler'),
-  '-Fu' + (Join-Path $lib 'std'),
-  '-Fu' + (Join-Path $lib 'framework'),
-  '-FU' + $bin,
-  '-FE' + $bin
+  ('-Fu' + (Join-Path $src 'runtime')),
+  ('-Fu' + (Join-Path $src 'compiler')),
+  ('-Fu' + (Join-Path $lib 'std')),
+  ('-Fu' + (Join-Path $lib 'framework')),
+  ('-FU' + $bin),
+  ('-FE' + $bin)
 )
 
 function U($root, $sub, $file) {

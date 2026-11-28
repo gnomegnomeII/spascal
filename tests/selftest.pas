@@ -83,7 +83,7 @@ var
 begin
   a := TCheckedArray<Integer>.Create(0, 2);
   try
-    a[5] := 1;
+    a.Items[5] := 1;
   finally
     a.Free;
   end;
@@ -94,7 +94,7 @@ var
   o: TOpt<Integer>;
 begin
   o := None<Integer>;
-  Unwrap(o);
+  Unwrap<Integer>(o);
 end;
 
 procedure BadSlice;
@@ -104,7 +104,7 @@ var
 begin
   a := TCheckedArray<Integer>.Create(0, 2);
   try
-    s := SliceOf<Integer>(a, 1, 9);
+    s := TSlice<Integer>.FromRange(a, 1, 9);
   finally
     a.Free;
   end;
@@ -174,9 +174,9 @@ var
   r: TResult<Integer>;
 begin
   r := Success<Integer>(5);
-  Check(ResultValue(r) = 5, 'result value');
+  Check(ResultValue<Integer>(r) = 5, 'result value');
   r := Failure<Integer>(9, 'nope');
-  Check(ResultCode(r) = 9, 'result error code');
+  Check(ResultCode<Integer>(r) = 9, 'result error code');
 end;
 
 procedure RunConcurrency;
@@ -189,8 +189,8 @@ begin
   Check(AtomicGet(a) = 1, 'atomic read');
   s := TShared<Integer>.Create;
   try
-    SharedSet(s, 5);
-    Check(SharedGet(s) = 5, 'shared value');
+    SharedSetInt(s, 5);
+    Check(SharedGetInt(s) = 5, 'shared value');
   finally
     s.Free;
   end;
@@ -206,8 +206,8 @@ begin
   r.Tag := 'local';
   UnsafeEnter('test boundary');
   try
-    Check(UnsafeGet(r) = 11, 'unsafe get');
-    UnsafePut(r, 12);
+    Check(UnsafeGet<Integer>(r) = 11, 'unsafe get');
+    UnsafePut<Integer>(r, 12);
     Check(x = 12, 'unsafe put');
   finally
     UnsafeLeave;
@@ -230,9 +230,9 @@ begin
   Check((RandomFloat(g) >= 0) and (RandomFloat(g) < 1), 'random float range');
   arr := TCheckedArray<Integer>.Create(0, 4);
   try
-    for i := 0 to 4 do arr[i] := i;
-    Shuffle(g, arr);
-    Check(RandomPick(g, arr) >= 0, 'random pick from array');
+    for i := 0 to 4 do arr.Items[i] := i;
+    Shuffle<Integer>(g, arr);
+    Check(RandomPick<Integer>(g, arr) >= 0, 'random pick from array');
   finally
     arr.Free;
   end;
@@ -272,6 +272,7 @@ begin
   args[3] := 'file.sfp';
   cli := TCli.Create('demo', 'demo app');
   try
+    cli.DefineValueOption('name');
     cli.Parse(args);
     Check(cli.Option('name', '') = 'ollie', 'cli option');
     Check(cli.HasFlag('verbose'), 'cli flag');
@@ -282,7 +283,7 @@ begin
   bus := TEventBus.Create;
   sink := TTestSink.Create;
   try
-    bus.Subscribe('tick', @sink.Handle);
+    bus.Subscribe('tick', sink.Handle);
     bus.Publish('tick', 'now');
     Check(sink.Seen = 1, 'event delivered');
     Check(bus.SubscriberCount = 1, 'event subscriber count');
